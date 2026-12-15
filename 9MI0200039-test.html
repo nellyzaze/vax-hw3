@@ -100,6 +100,14 @@
 			// слушаме за събитието на ориентацията на устройство
 			window.addEventListener("deviceorientation", deviceOrientation, true);
 
+			// само за тест на iPhone - Safari не праща ъглите, докато не се даде
+			// разрешение, а то се иска след докосване на екрана
+			window.addEventListener("click", function ()
+			{
+				if (typeof DeviceOrientationEvent.requestPermission === "function")
+					DeviceOrientationEvent.requestPermission();
+			});
+
 			// функция, която смята накъде гледаме според ъглите на устройството
 			function deviceOrientation(event)
 			{
