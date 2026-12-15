@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html>
+	<head>
+		<title>Виртуален куб</title>
+		<meta charset="utf-8">
+
+		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+
+		<script type="importmap">
+		  {
+			"imports": {
+			  "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+			  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+			  "vax": "https://boytchev.github.io/CourseVAX/lib/vax.js"
+			}
+		  }
+		</script>
+	</head>
+
+	<body>
+		<script type="module">
+
+			import * as THREE from "three";
+			import * as VAX from "vax";
+
+			VAX.initParallax(animate, 1);
+
+			var razmer = 100; // половината от страната на куба
+			var broyKonusi = 120; // колко конуса има на всяка стена
+
+			VAX.scene.background = new THREE.Color('black');
+
+			// стоим точно в средата на куба
+			VAX.camera.position.set(0, 0, 0);
+			VAX.camera.focus = razmer;
+
+			// лампата е в средата, иначе стените отвътре са тъмни
+			VAX.light.position.set(0, 0, 0);
+			VAX.light.intensity = 3;
+
+			var okolnaSvetlina = new THREE.AmbientLight('white', 1.5);
+			VAX.scene.add(okolnaSvetlina);
+
+			// кубът, гледаме го отвътре
+			var kub = new THREE.Mesh(
+					new THREE.BoxGeometry(2*razmer, 2*razmer, 2*razmer),
+					new THREE.MeshLambertMaterial({
+						color: 'green',
+						side: THREE.BackSide
+					})
+				);
+			VAX.scene.add(kub);
+
+			// всички конуси са с еднаква геометрия, различен е само цветът
+			var radius = 2,
+				visochina = 8;
+
+			var konusGeometry = new THREE.ConeGeometry(radius, visochina, 8);
+
+			function novKonus(x, y, z)
+			{
+				var konus = new THREE.Mesh(
+						konusGeometry,
+						new THREE.MeshPhongMaterial({
+							color: new THREE.Color().setHSL(Math.random(), 1, 0.5),
+							flatShading: true
+						})
+					);
+				konus.position.set(x, y, z);
+				VAX.scene.add(konus);
+			}
+
+			// случайна координата, така че конусът да не излиза от стената
+			function sluchaino()
+			{
+				return THREE.MathUtils.randFloat(-razmer+visochina, razmer-visochina);
+			}
+
+			for (var i = 0; i < broyKonusi; i++)
+			{
+				// под и таван
+				novKonus(sluchaino(), -razmer+visochina/2, sluchaino());
+				novKonus(sluchaino(), razmer-visochina/2, sluchaino());
+
+				// лява и дясна стена
+				novKonus(-razmer+radius, sluchaino(), sluchaino());
+				novKonus(razmer-radius, sluchaino(), sluchaino());
+
+				// предна и задна стена
+				novKonus(sluchaino(), sluchaino(), -razmer+radius);
+				novKonus(sluchaino(), sluchaino(), razmer-radius);
+			}
+
+			// ъгли на гледане в градуси - наляво-надясно и нагоре-надолу
+			var naliavo = 0,
+				nagore = 0;
+
+			// слушаме за събитието на ориентацията на устройство
+			window.addEventListener("deviceorientation", deviceOrientation, true);
+
+			// функция, която смята накъде гледаме според ъглите на устройството
+			function deviceOrientation(event)
+			{
+				// на лаптоп няма сензори и идва null
+				if (event.alpha === null)
+					return;
+
+				// телефонът е с горната си част наляво, затова alpha е за наляво-надясно,
+				// gamma е за нагоре-надолу, а beta е накланянето на главата и не го ползваме
+				if (Math.abs(event.beta) < 90)
+				{
+					// гледаме хоризонтално или надолу
+					naliavo = event.alpha - 90;
+					nagore = -90 - event.gamma;
+				}
+				else
+				{
+					// гледаме нагоре, тогава beta прескача към 180 и alpha се обръща
+					naliavo = event.alpha + 90;
+					nagore = 90 - event.gamma;
+				}
+			}
+
+			// накъде гледа камерата
+			var posoka = new THREE.Vector3(0, 0, -1);
+
+			function animate(t)
+			{
+				// точката, към която трябва да гледаме (не точно до полюсите)
+				var cel = new THREE.Vector3().setFromSphericalCoords(
+						1,
+						THREE.MathUtils.clamp(THREE.MathUtils.degToRad(90-nagore), 0.01, Math.PI-0.01),
+						THREE.MathUtils.degToRad(180+naliavo)
+					);
+
+				// линейна комбинация с предходната посока, за да няма скачане и трептене
+				posoka = posoka.lerp(cel, 0.15);
+				VAX.camera.lookAt(posoka);
+			}
+
+		</script>
+	</body>
+</html>
