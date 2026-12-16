@@ -31,7 +31,7 @@
 
 			VAX.scene.background = new THREE.Color('black');
 
-			// стоим точно в средата на куба
+			//да стоим точно в средата на куба
 			VAX.camera.position.set(0, 0, 0);
 			VAX.camera.focus = razmer;
 
@@ -42,7 +42,7 @@
 			var okolnaSvetlina = new THREE.AmbientLight('white', 1.5);
 			VAX.scene.add(okolnaSvetlina);
 
-			// кубът, гледаме го отвътре
+			// гледаме кубът  отвътре
 			var kub = new THREE.Mesh(
 					new THREE.BoxGeometry(2*razmer, 2*razmer, 2*razmer),
 					new THREE.MeshLambertMaterial({
@@ -52,7 +52,7 @@
 				);
 			VAX.scene.add(kub);
 
-			// всички конуси са с еднаква геометрия, различен е само цветът
+			// всички конуси са еднакви с различни цветовве
 			var radius = 3,
 				visochina = 12;
 
@@ -71,8 +71,7 @@
 				VAX.scene.add(konus);
 			}
 
-			// конусите са само по четирите стени (не по пода и тавана),
-			// подредени в решетка NxN, за да не се застъпват
+			
 			var razstoyanie = 2*razmer/n;
 
 			for (var x = 0; x < n; x++)
@@ -94,13 +93,13 @@
 			var naliavo = 0,
 				nagore = 0;
 
-			// слушаме за събитието на ориентацията на устройство
+			
 			window.addEventListener("deviceorientation", deviceOrientation, true);
 
 			// функция, която смята накъде гледаме според ъглите на устройството
 			function deviceOrientation(event)
 			{
-				// на лаптоп няма сензори и идва null
+				// на лаптоп няма сензори и връща null
 				if (event.alpha === null)
 					return;
 
@@ -125,7 +124,7 @@
 
 			function animate(t)
 			{
-				// точката, към която трябва да гледаме (не точно до полюсите)
+				
 				var cel = new THREE.Vector3().setFromSphericalCoords(
 						1,
 						THREE.MathUtils.clamp(THREE.MathUtils.degToRad(90-nagore), 0.01, Math.PI-0.01),
