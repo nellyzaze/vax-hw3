@@ -27,7 +27,7 @@
 			VAX.initParallax(animate, 1);
 
 			var razmer = 100; // половината от страната на куба
-			var broyKonusi = 120; // колко конуса има на всяка стена
+			var n = 14; // по колко конуса има в един ред на всяка стена
 
 			VAX.scene.background = new THREE.Color('black');
 
@@ -53,8 +53,8 @@
 			VAX.scene.add(kub);
 
 			// всички конуси са с еднаква геометрия, различен е само цветът
-			var radius = 2,
-				visochina = 8;
+			var radius = 3,
+				visochina = 12;
 
 			var konusGeometry = new THREE.ConeGeometry(radius, visochina, 8);
 
@@ -71,26 +71,24 @@
 				VAX.scene.add(konus);
 			}
 
-			// случайна координата, така че конусът да не излиза от стената
-			function sluchaino()
-			{
-				return THREE.MathUtils.randFloat(-razmer+visochina, razmer-visochina);
-			}
+			// конусите са само по четирите стени (не по пода и тавана),
+			// подредени в решетка NxN, за да не се застъпват
+			var razstoyanie = 2*razmer/n;
 
-			for (var i = 0; i < broyKonusi; i++)
-			{
-				// под и таван
-				novKonus(sluchaino(), -razmer+visochina/2, sluchaino());
-				novKonus(sluchaino(), razmer-visochina/2, sluchaino());
+			for (var x = 0; x < n; x++)
+				for (var z = 0; z < n; z++)
+				{
+					var a = -razmer + razstoyanie*(x+0.5),
+						b = -razmer + razstoyanie*(z+0.5);
 
-				// лява и дясна стена
-				novKonus(-razmer+radius, sluchaino(), sluchaino());
-				novKonus(razmer-radius, sluchaino(), sluchaino());
+					// лява и дясна стена
+					novKonus(-razmer+radius, a, b);
+					novKonus(razmer-radius, a, b);
 
-				// предна и задна стена
-				novKonus(sluchaino(), sluchaino(), -razmer+radius);
-				novKonus(sluchaino(), sluchaino(), razmer-radius);
-			}
+					// предна и задна стена
+					novKonus(a, b, -razmer+radius);
+					novKonus(a, b, razmer-radius);
+				}
 
 			// ъгли на гледане в градуси - наляво-надясно и нагоре-надолу
 			var naliavo = 0,
